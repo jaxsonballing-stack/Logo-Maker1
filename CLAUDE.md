@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Agent Instructions
 
 ## Landing the Plane (Session Completion)
@@ -56,6 +58,37 @@ bun test src/__tests__/deploy.test.ts   # Single test file
 - Tests use `skipTraefik: true` to run without Traefik
 - E2E tests spin up a real `AgentServer` on a random port
 - Use `bun test` - the project uses Bun's built-in test runner
+
+## Architecture
+
+SiteIO uses a **client-server architecture**:
+
+- **CLI client** (`src/cli.ts` + `src/commands/`) — Commander.js CLI, sends HTTP requests to agent server
+- **Agent server** (`src/lib/agent/server.ts`) — REST API server (authenticated via `X-API-Key` header) that manages deployments
+- **Public API** (`src/index.ts`) — Exports `SiteioClient` and `AgentServer` for library use
+
+### Key source locations
+
+| Concern | Location |
+|---|---|
+| CLI entry point | `src/cli.ts` |
+| Site/app commands | `src/commands/sites/`, `src/commands/apps/` |
+| Agent HTTP server | `src/lib/agent/server.ts` |
+| Docker management | `src/lib/agent/docker.ts` |
+| Traefik/HTTPS config | `src/lib/agent/traefik.ts` |
+| Git clone & build | `src/lib/agent/git.ts` |
+| OAuth/OIDC config | `src/config/oauth.ts` |
+| HTTP client | `src/lib/client.ts` |
+| Central types | `src/types.ts` |
+| Error classes | `src/utils/errors.ts` |
+| Output helpers | `src/utils/output.ts` |
+
+### Test layout
+
+- `src/__tests__/unit/` — Pure unit tests
+- `src/__tests__/api/` — API integration tests (spin up real `AgentServer`)
+- `src/__tests__/cli/` — CLI command tests
+- `tests/playwright/` — E2E tests (run with `bun run test:e2e`)
 
 ## Key Patterns to Follow
 
